@@ -4,7 +4,7 @@ Add accounts, create mailboxes, share inboxes and add aliases. For administrator
 
 ## Prerequisites
 
-- A Pro, Team or Business license for account management (Team allows up to 20 accounts, Business any number). Shared inboxes need Team or Business.
+- An admin account with user-management permission.
 
 ## Add a person
 

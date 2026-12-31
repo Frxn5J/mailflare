@@ -8,7 +8,6 @@ import { users } from "@/db/schema";
 import { createAccountsFromRows, managedDomainsByHostname } from "@/lib/accounts/bulk-create";
 import { canManageUserAccount, canManageUsers } from "@/lib/auth/admin";
 import type { SessionUser } from "@/lib/auth/types";
-import { getLicenseEntitlements } from "@/lib/licenses/service";
 import type { AgentToolContext } from "./types";
 
 export const ACCOUNT_TOOL_NAMES = ["disable_accounts", "create_accounts"] as const;
@@ -37,7 +36,7 @@ export function isAccountTool(name: string): name is AccountToolName {
 }
 
 async function mayManageAccounts(env: CloudflareEnv, user: SessionUser) {
-	return canManageUsers(user) && (await getLicenseEntitlements(env)).canManageAccounts;
+	return canManageUsers(user);
 }
 
 /** Sorts the addresses into accounts that can be disabled and those that cannot, with the reason. */

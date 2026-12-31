@@ -252,7 +252,7 @@ Two independent auth surfaces:
 - **Session cookie** (`ep_session`) — `getCurrentUser` / `requireUser` in `src/lib/auth/cookies.ts`, backed by `src/lib/auth/session.ts`. Used by dashboard/admin API routes. `requireUser` *throws*, which Next surfaces as a 500; prefer `requireSessionUser` from `src/lib/api/auth.ts`, which returns a proper 401 response. Most older routes still use `requireUser` and 500 on unauthenticated requests.
 - **API key bearer token** — `authenticateApiKey` + `requireScope` in `src/lib/api/auth.ts`, used by the public `/api/v1/*` surface.
 
-Mailbox content authorization goes through `src/lib/mailboxes/access.ts` (`getMailboxAccessLevel`, `listAccessibleMailboxes`, `listAccessibleMailboxIds`), which accounts for ownership and the `mailbox_access` sharing table. Message queries scope by accessible mailbox IDs, not by `userId` — see `src/app/api/messages/route.ts` for the canonical pattern. Mailbox details, aliases and avatars use `getMailboxSettingsAccess` in `extensions/plugin-app-email/src/system/lib/mailboxes/settings-access.ts`: on an installation licensed for account management, the primary admin can configure other accounts' mailboxes, and admins with user-management permission can configure ordinary users' mailboxes. This does not grant access to their messages or sending identities. Primary mailbox names and avatars follow the mailbox owner's account identity.
+Mailbox content authorization goes through `src/lib/mailboxes/access.ts` (`getMailboxAccessLevel`, `listAccessibleMailboxes`, `listAccessibleMailboxIds`), which accounts for ownership and the `mailbox_access` sharing table. Message queries scope by accessible mailbox IDs, not by `userId` — see `src/app/api/messages/route.ts` for the canonical pattern. Mailbox details, aliases and avatars use `getMailboxSettingsAccess` in `extensions/plugin-app-email/src/system/lib/mailboxes/settings-access.ts`: the primary admin can configure other accounts' mailboxes, and admins with user-management permission can configure ordinary users' mailboxes. This does not grant access to their messages or sending identities. Primary mailbox names and avatars follow the mailbox owner's account identity.
 
 ### Folders are mostly virtual
 
@@ -262,9 +262,9 @@ Mailbox content authorization goes through `src/lib/mailboxes/access.ts` (`getMa
 
 Admin → Activity (`src/lib/activity/`) always lists sign-ins and sign-outs; every other type has a switch, off by default, stored as `$core` plugin records (no migration; a failed read is all off). Core types are in `types-utils.ts`; plugins add theirs with `registers.activities` and record with `recordActivity`, which writes only registered, switched-on types and never throws. Types whose rows were already written before (`auth.*`, `plugin.*`, `email.send`, …) are still written whatever the switch says, since `auth.second_factor_failed` also drives a rate limiter; their switch only hides them. `/api/activity` returns allowlisted metadata only (`display-utils.ts`): never put subjects, contents, titles, contact details, secrets or link addresses in activity metadata.
 
-### Licensing gates branding
+### There is no licensing
 
-Pro/Team keys are validated against Paymug (`src/lib/licenses/`); only a one-way key hash is stored. Without an active license the app falls back to the default name, icon, and favicon, and custom branding is unavailable. `getLicenseEntitlements` is the gate.
+Every feature is available: there are no plans, license keys, seat limits or payment pages. `src/lib/licenses/service.ts` and `components/license-indicator` remain only because released plugins import them through the plugin SDK; they report everything unlocked. Do not add gates on them. The `license_settings` table is unused and stays for existing databases and backups.
 
 ### Self-update
 

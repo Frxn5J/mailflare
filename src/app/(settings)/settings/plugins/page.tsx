@@ -1,0 +1,25 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { useLanguage } from "@/components/language-provider";
+import { useSettingsModal } from "@/components/settings/settings-modal-context";
+import { SettingsPage } from "@/components/settings/settings-page";
+import { parseSettingsParam, SETTINGS_PARAM } from "@/components/settings/settings-modal-utils";
+import { PluginSlot, usePluginSettingsPages } from "@/plugins/plugin-slot";
+
+export default function PluginSettingsPage() {
+	const { t } = useLanguage();
+	// In the modal the id comes from the open tab: a click there does not update the router's search params.
+	const modal = useSettingsModal();
+	const fromUrl = parseSettingsParam(useSearchParams().get(SETTINGS_PARAM) ?? "").pluginId;
+	const pluginId = modal ? modal.pluginId : fromUrl;
+	const pages = usePluginSettingsPages();
+	const page = pages.find((item) => item.id === pluginId) ?? pages[0];
+	if (!page) return null;
+
+	return (
+		<SettingsPage crumbs={[{ label: t("admin.nav.plugins") }, { label: page.title }]} bare={page.bare}>
+			<PluginSlot name="settings.plugins" only={page.id} />
+		</SettingsPage>
+	);
+}
